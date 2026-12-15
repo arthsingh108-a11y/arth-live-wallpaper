@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Spider-Man: Cyber Emergence — Premium Live Wallpaper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #020612;
+            --neon-blue: #00f0ff;
+            --neon-azure: #0ea5e9;
+            --neon-cyan: #38bdf8;
+            --panel-bg: rgba(6, 12, 26, 0.78);
+            --panel-border: rgba(0, 240, 255, 0.22);
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --glow-shadow: 0 0 25px rgba(0, 240, 255, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Ambient Background Grid for Desktop View */
+        .desktop-bg-backdrop {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 70%, rgba(14, 165, 233, 0.15), transparent 60%),
+                radial-gradient(circle at 20% 30%, rgba(2, 132, 199, 0.08), transparent 50%),
+                linear-gradient(180deg, #020612 0%, #030a1c 100%);
+            z-index: 1;
+        }
+
+        .desktop-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Smartphone Container Frame */
+        .stage-wrapper {
+            position: relative;
+            z-index: 10;
+            height: 94vh;
+            max-height: 940px;
+            aspect-ratio: 9 / 19.5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stage-wrapper.borderless {
+            height: 100vh;
+            max-height: 100vh;
+            aspect-ratio: auto;
+            width: 100vw;
+        }
+
+        .stage-wrapper.fill-screen {
+            height: 100vh;
+            max-height: 100vh;
+            width: 100vw;
+            aspect-ratio: auto;
+        }
+
+        .phone-mockup {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 52px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 
+                0 0 0 10px #1e2530,
+                0 0 0 12px #2d3748,
+                0 25px 70px rgba(0, 0, 0, 0.85),
+                0 0 45px rgba(0, 240, 255, 0.15);
+            transition: all 0.35s ease;
+        }
+
+        .stage-wrapper.borderless .phone-mockup {
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        /* Screen Canvas / Video Container */
+        .screen-viewport {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #01040a;
+        }
+
+        canvas#liveCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        video#mp4Player {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        /* Lockscreen Atmospheric Vignette */
+        .lockscreen-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, 
+                rgba(2, 6, 18, 0.45) 0%, 
+                rgba(2, 6, 18, 0.22) 28%, 
+                rgba(2, 6, 18, 0.0) 50%,
+                rgba(2, 6, 18, 0.15) 85%,
+                rgba(2, 6, 18, 0.65) 100%
+            );
+            z-index: 5;
+        }
+
+        /* -------------------------------------------------------------
+           SMARTPHONE LOCKSCREEN UI OVERLAY (iPhone Simulation)
+        ------------------------------------------------------------- */
+        .lockscreen-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px 24px 28px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .lockscreen-ui.hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Dynamic Island & Status Bar */
+        .status-bar-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 4px 6px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            color: #f8fafc;
+        }
+
+        .carrier-time {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .dynamic-island {
+            width: 116px;
+            height: 32px;
+            background: #000;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            pointer-events: auto;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dynamic-island:hover {
+            width: 170px;
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+
+        .island-spidey-icon {
+            font-size: 11px;
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .island-pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00f0ff;
+            box-shadow: 0 0 8px #00f0ff;
+            animation: islandBlink 1.8s infinite ease-in-out;
+        }
+
+        @keyframes islandBlink {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.4); opacity: 0.4; }
+        }
+
+        .status-icons {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        /* Main Clock & Date Display */
+        .clock-header {
+            margin-top: 14px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lock-date {
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            color: #e2e8f0;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+            margin-bottom: 2px;
+            transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease, transform 0.35s ease;
+        }
+
+        .lock-clock {
+            font-size: 82px;
+            font-weight: 700;
+            line-height: 0.92;
+            letter-spacing: -2px;
+            color: #ffffff;
+            text-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.9),
+                0 0 35px rgba(0, 240, 255, 0.15);
+            font-variant-numeric: tabular-nums;
+            transition: color 0.3s, opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease, transform 0.35s ease;
+        }
+
+        .clock-header.clock-hidden .lock-date,
+        .clock-header.clock-hidden .lock-clock {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
+            padding: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Lock Screen Widgets Row */
+        .widgets-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            pointer-events: auto;
+            transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease, transform 0.35s ease;
+        }
+
+        .widgets-row.widgets-hidden {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
+            padding: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .widget-pill {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .widget-pill:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .widget-icon {
+            color: var(--neon-blue);
+            font-size: 13px;
+        }
+
+        /* Bottom Controls (Flashlight, Camera, Home Bar) */
+        .lockscreen-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
+        }
+
+        .quick-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .action-button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .action-button:hover, .action-button:active {
+            transform: scale(1.12);
+            background: rgba(0, 240, 255, 0.25);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+        }
+
+        .action-button svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .home-indicator {
+            width: 135px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 3px;
+            margin: 0 auto;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        /* -------------------------------------------------------------
+           DESKTOP CONTROLS & HUD SIDEBAR / DOCK
+        ------------------------------------------------------------- */
+        .desktop-hud {
+            position: fixed;
+            top: 24px;
+            right: 28px;
+            width: 320px;
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 22px;
+            z-index: 100;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), var(--glow-shadow);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .desktop-hud::-webkit-scrollbar {
+            width: 4px;
+        }
+        .desktop-hud::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .desktop-hud.minimized {
+            transform: translateX(380px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hud-toggle-floating {
+            position: fixed;
+            top: 24px;
+            right: 28px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--panel-bg);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 99;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+            transition: all 0.25s;
+        }
+
+        .hud-toggle-floating:hover {
+            transform: scale(1.1);
+        }
+
+        .hud-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+            padding-bottom: 12px;
+        }
+
+        .hud-badge {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        .hud-close-btn {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+        .hud-close-btn:hover { color: #fff; }
+
+        .hud-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .hud-desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            line-height: 1.4;
+            margin-bottom: 18px;
+        }
+
+        /* Tabs (Interactive vs MP4 Video) */
+        .mode-tabs {
+            display: flex;
+            background: rgba(2, 6, 23, 0.6);
+            border-radius: 12px;
+            padding: 3px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-tab.active {
+            background: rgba(0, 240, 255, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Controls Sections */
+        .hud-section {
+            margin-bottom: 18px;
+        }
+
+        .hud-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .hud-slider-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .slider-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.12);
+            accent-color: var(--neon-blue);
+            cursor: pointer;
+        }
+
+        /* Action Buttons Grid */
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .hud-btn {
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            color: #e0f2fe;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .hud-btn:hover {
+            background: rgba(0, 240, 255, 0.22);
+            border-color: var(--neon-blue);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.25);
+        }
+
+        .hud-btn.primary {
+            background: linear-gradient(135deg, #0284c7, #00f0ff);
+            border: none;
+            color: #020612;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.4);
+            grid-column: span 2;
+        }
+
+        .hud-btn.primary:hover {
+            box-shadow: 0 6px 25px rgba(0, 240, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Quick Floating Dock at Bottom Left */
+        .bottom-dock {
+            position: fixed;
+            bottom: 24px;
+            left: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+            background: var(--panel-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--panel-border);
+            padding: 8px 14px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .dock-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .dock-btn:hover, .dock-btn.active {
+            color: var(--neon-blue);
+            background: rgba(0, 240, 255, 0.12);
+        }
+
+        /* Spider-Sense Surge Visual Notification */
+        .spider-surge-flash {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 65%, rgba(0, 240, 255, 0.4), transparent 70%);
+            opacity: 0;
+            z-index: 20;
+            transition: opacity 0.15s ease-out;
+        }
+
+        .spider-surge-flash.active {
+            opacity: 1;
+        }
+
+        /* Responsive Mobile Layout */
+        @media (max-width: 768px) {
+            .desktop-hud {
+                top: auto;
+                bottom: 0;
+                right: 0;
+                left: 0;
+                width: 100%;
+                border-radius: 24px 24px 0 0;
+                max-height: 75vh;
+            }
+            .stage-wrapper {
+                height: 100vh;
+                max-height: 100vh;
+                width: 100vw;
+            }
+            .phone-mockup {
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .bottom-dock {
+                bottom: 14px;
+                left: 50%;
+                transform: translateX(-50%);
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Desktop Canvas Backdrop -->
+    <div class="desktop-bg-backdrop">
+        <div class="desktop-grid"></div>
+    </div>
+
+    <!-- Main Live Wallpaper Viewport Container -->
+    <main class="stage-wrapper" id="stageWrapper">
+        <div class="phone-mockup" id="phoneMockup">
+            
+            <div class="screen-viewport" id="viewport">
+                <!-- Real-time 60 FPS Canvas Engine -->
+                <canvas id="liveCanvas"></canvas>
+
+                <!-- Hardware 60 FPS MP4 Video Player -->
+                <video id="mp4Player" src="SpiderMan_Futuristic_Lockscreen_9x16.mp4" loop playsinline muted></video>
+
+                <!-- Cinematic Lockscreen Vignette -->
+                <div class="lockscreen-vignette"></div>
+
+                <!-- Spider-Sense Flash overlay -->
+                <div class="spider-surge-flash" id="surgeFlash"></div>
+
+                <!-- Interactive iPhone Lock Screen Overlay -->
+                <div class="lockscreen-ui" id="lockscreenUI">
+                    <!-- Top Status Bar & Dynamic Island -->
+                    <div class="status-bar-wrapper">
+                        <span class="carrier-time" id="carrierTime">9:41</span>
+                        <div class="dynamic-island" id="dynamicIsland" title="Click to trigger Spider-Sense pulse">
+                            <span class="island-spidey-icon">
+                                <span class="island-pulse-dot"></span>
+                                <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px;">CYBER-RADAR</span>
+                            </span>
+                            <span style="font-size: 11px; color: #38bdf8;">ACTIVE</span>
+                        </div>
+                        <div class="status-icons">
+                            <span style="font-size: 11px; font-weight: 700;">5G</span>
+                            <span>98%</span>
+                        </div>
+                    </div>
+
+                    <!-- Clock & Date Header -->
+                    <div class="clock-header">
+                        <div class="lock-date" id="lockDate">Wednesday, October 7</div>
+                        <div class="lock-clock" id="lockClock">09:41</div>
+
+                        <!-- Lock Screen Widgets -->
+                        <div class="widgets-row">
+                            <div class="widget-pill" id="widgetWeather" title="Cyber City Ambient Weather">
+                                <span class="widget-icon">⚡</span>
+                                <span>Neon Rain 68°</span>
+                            </div>
+                            <div class="widget-pill" id="widgetBattery" title="Suit Power Cells">
+                                <span class="widget-icon">🔋</span>
+                                <span>Suit Arc 99%</span>
+                            </div>
+                            <div class="widget-pill" id="widgetRadar" title="Spider-Sense Threat Detection">
+                                <span class="widget-icon">🕷️</span>
+                                <span>Threat: Low</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Quick Actions & Home Bar -->
+                    <div class="lockscreen-footer">
+                        <div class="quick-actions">
+                            <button class="action-button" id="btnFlashlight" aria-label="Toggle Flashlight" title="Toggle Flashlight">
+                                <svg viewBox="0 0 24 24"><path d="M6 2h12v3l-4 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9L6 5V2zm2 2v1.5l4 4 4-4V4H8z"/></svg>
+                            </button>
+                            <span style="font-size: 11px; color: rgba(255,255,255,0.6); font-weight: 500; letter-spacing: 0.3px;">Tap screen for Spider-Sense</span>
+                            <button class="action-button" id="btnCamera" aria-label="Quick Camera" title="Quick Camera">
+                                <svg viewBox="0 0 24 24"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-2a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+                            </button>
+                        </div>
+                        <div class="home-indicator"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Floating Quick Dock -->
+    <div class="bottom-dock">
+        <button class="dock-btn" id="dockToggleClock" title="Show or Hide Lockscreen Clock">
+            <span>🕒</span>
+            <span id="dockClockLabel">Clock: ON</span>
+        </button>
+        <button class="dock-btn" id="dockToggleWidgets" title="Show or Hide Suit Battery & Widgets">
+            <span>🔋</span>
+            <span id="dockWidgetsLabel">Battery: ON</span>
+        </button>
+        <button class="dock-btn" id="dockToggleUI">
+            <span>👁️</span>
+            <span id="uiToggleLabel">Hide UI</span>
+        </button>
+        <button class="dock-btn" id="dockToggleFrame">
+            <span>📱</span>
+            <span id="frameToggleLabel">Frameless</span>
+        </button>
+        <button class="dock-btn" id="dockAudio">
+            <span id="audioIcon">🔈</span>
+            <span>Atmosphere</span>
+        </button>
+        <button class="dock-btn" id="dockSurge">
+            <span>⚡</span>
+            <span>Pulse Sense</span>
+        </button>
+    </div>
+
+    <!-- Floating HUD Open Trigger (When HUD is minimized) -->
+    <button class="hud-toggle-floating" id="hudOpenTrigger" style="display: none;" title="Open Wallpaper Settings">
+        ⚙️
+    </button>
+
+    <!-- Desktop Controls & Wallpaper Customizer HUD -->
+    <aside class="desktop-hud" id="desktopHud">
+        <div class="hud-header">
+            <div class="hud-badge">
+                <span class="hud-badge-dot"></span>
+                <span>Marvel 4K Live Suite</span>
+            </div>
+            <button class="hud-close-btn" id="hudCloseBtn" title="Close Panel">✕</button>
+        </div>
+
+        <h1 class="hud-title">Spider-Man: Cyber Emergence</h1>
+        <p class="hud-desc">Cinematic 9:16 Live Wallpaper for iPhone & smartphone lock screens. Dark blue & black nanotech stealth suit emerging from futuristic city corridors.</p>
+
+        <!-- Engine Mode Switcher -->
+        <div class="mode-tabs">
+            <button class="mode-tab active" id="tabInteractive">Real-Time Canvas</button>
+            <button class="mode-tab" id="tabVideo">Rendered 60 FPS MP4</button>
+        </div>
+
+        <!-- Customization Controls -->
+        <div class="hud-section">
+            <div class="hud-section-title">Motion & Visual Dynamics</div>
+            <div class="control-group">
+                <div class="hud-slider-wrapper">
+                    <div class="slider-label-row">
+                        <span>Glowing Eyes Pulse Rate</span>
+                        <span id="valEyePulse">1.0x</span>
+                    </div>
+                    <input type="range" id="sliderEyePulse" min="0.2" max="2.5" step="0.1" value="1.0">
+                </div>
+
+                <div class="hud-slider-wrapper">
+                    <div class="slider-label-row">
+                        <span>Spider-Man Emergence Lift</span>
+                        <span id="valEmergence">18px</span>
+                    </div>
+                    <input type="range" id="sliderEmergence" min="0" max="36" step="2" value="18">
+                </div>
+
+                <div class="hud-slider-wrapper">
+                    <div class="slider-label-row">
+                        <span>3D Parallax Sensitivity</span>
+                        <span id="valParallax">100%</span>
+                    </div>
+                    <input type="range" id="sliderParallax" min="0" max="200" step="10" value="100">
+                </div>
+
+                <div class="hud-slider-wrapper">
+                    <div class="slider-label-row">
+                        <span>Floating Particle Density</span>
+                        <span id="valParticles">85</span>
+                    </div>
+                    <input type="range" id="sliderParticles" min="20" max="160" step="10" value="85">
+                </div>
+            </div>
+        </div>
+
+        <!-- Clock Customization -->
+        <div class="hud-section">
+            <div class="hud-section-title">Lock Screen Clock Options</div>
+            <div class="control-group">
+                <div class="hud-row">
+                    <span>Show Clock & Date</span>
+                    <button class="dock-btn active" id="btnToggleClock" style="padding: 5px 12px; font-size: 11px; background: rgba(0,240,255,0.22); color:#00f0ff; border: 1px solid rgba(0,240,255,0.4);">
+                        Clock: ON
+                    </button>
+                </div>
+                <div class="hud-row" id="clockColorRow">
+                    <span>Clock Glow Tint</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="dock-btn" style="padding: 4px 8px; font-size: 11px; background: rgba(255,255,255,0.15);" onclick="setClockColor('#ffffff')">White</button>
+                        <button class="dock-btn" style="padding: 4px 8px; font-size: 11px; background: rgba(0,240,255,0.2); color:#00f0ff;" onclick="setClockColor('#00f0ff')">Cyan</button>
+                        <button class="dock-btn" style="padding: 4px 8px; font-size: 11px; background: rgba(14,165,233,0.2); color:#38bdf8;" onclick="setClockColor('#38bdf8')">Azure</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Battery & Widgets Customization -->
+        <div class="hud-section">
+            <div class="hud-section-title">Suit Battery & Gauges</div>
+            <div class="control-group">
+                <div class="hud-row">
+                    <span>Suit Battery & Widgets</span>
+                    <button class="dock-btn active" id="btnToggleWidgets" style="padding: 5px 12px; font-size: 11px; background: rgba(16,185,129,0.22); color:#10b981; border: 1px solid rgba(16,185,129,0.4);">
+                        Battery/Widgets: ON
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Downloads and Actions -->
+        <div class="hud-section">
+            <div class="hud-section-title">Export & Presets</div>
+            <div class="button-grid">
+                <a href="SpiderMan_Futuristic_Lockscreen_9x16.mp4" download="SpiderMan_Futuristic_Lockscreen_9x16.mp4" class="hud-btn primary" id="btnDownloadMP4">
+                    <span>⬇️</span> Download 60 FPS Live Wallpaper (.MP4)
+                </a>
+                <a href="assets/spiderman/spiderman_wallpaper_base.jpg" download="SpiderMan_Cyber_4K.jpg" class="hud-btn">
+                    <span>🖼️</span> 4K Still (.JPG)
+                </a>
+                <button class="hud-btn" id="btnSnapshot">
+                    <span>📸</span> 4K PNG Snapshot
+                </button>
+                <button class="hud-btn" id="btnFullscreen">
+                    <span>⛶</span> Full Screen
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        /* =====================================================================
+           SPIDER-MAN CYBER EMERGENCE — REAL-TIME 60 FPS ENGINE
+        ===================================================================== */
+        const canvas = document.getElementById('liveCanvas');
+        const ctx = canvas.getContext('2d');
+        const video = document.getElementById('mp4Player');
+        const stageWrapper = document.getElementById('stageWrapper');
+        const phoneMockup = document.getElementById('phoneMockup');
+        const lockscreenUI = document.getElementById('lockscreenUI');
+        const surgeFlash = document.getElementById('surgeFlash');
+
+        // Asset paths
+        const ASSETS = {
+            bg: 'assets/spiderman/bg_plate.jpg',
+            spidey: 'assets/spiderman/spiderman_layer.png',
+            ledge: 'assets/spiderman/foreground_ledge.png',
+            bloom: 'assets/spiderman/eye_bloom.png',
+            strips: 'assets/spiderman/light_strips.png'
+        };
+
+        const images = {};
+        let assetsLoaded = false;
+
+        // Configuration
+        const config = {
+            loopDuration: 12.0, // seconds
+            eyePulseRate: 1.0,
+            emergenceLift: 18.0,
+            parallaxSensitivity: 1.0,
+            particleCount: 85,
+            isInteractive: true,
+            audioEnabled: false
+        };
+
+        // Pointer parallax coordinates
+        const mouse = {
+            x: 0,
+            y: 0,
+            targetX: 0,
+            targetY: 0
+        };
+
+        // Load images
+        let loadedCount = 0;
+        const totalImages = Object.keys(ASSETS).length;
+
+        for (const [key, src] of Object.entries(ASSETS)) {
+            const img = new Image();
+            img.src = src;
+            img.onload = () => {
+                images[key] = img;
+                loadedCount++;
+                if (loadedCount === totalImages) {
+                    assetsLoaded = true;
+                    initCanvasSize();
+                    initParticles();
+                    requestAnimationFrame(renderLoop);
+                }
+            };
+            img.onerror = () => {
+                console.warn(`Asset failed to load: ${src}`);
+            };
+        }
+
+        // Floating particles model
+        let particles = [];
+        function initParticles() {
+            particles = [];
+            const W = canvas.width || 1080;
+            const H = canvas.height || 1920;
+
+            for (let i = 0; i < config.particleCount; i++) {
+                const type = Math.random() < 0.65 ? 0 : (Math.random() < 0.88 ? 1 : 2);
+                particles.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    speedY: type === 0 ? (90 + Math.random() * 80) : (type === 1 ? (60 + Math.random() * 50) : (35 + Math.random() * 30)),
+                    ampX: 10 + Math.random() * 20,
+                    freqX: 1 + Math.floor(Math.random() * 3), // Integer harmonics for seamless loop
+                    phaseX: Math.random() * Math.PI * 2,
+                    radius: type === 0 ? (1.6 + Math.random() * 2) : (type === 1 ? (2.4 + Math.random() * 2.5) : (6.0 + Math.random() * 8.0)),
+                    alpha: type === 0 ? (0.45 + Math.random() * 0.45) : (type === 1 ? (0.35 + Math.random() * 0.35) : (0.12 + Math.random() * 0.18)),
+                    type: type
+                });
+            }
+        }
+
+        function initCanvasSize() {
+            const rect = canvas.getBoundingClientRect();
+            // High DPI resolution support
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+        }
+
+        window.addEventListener('resize', () => {
+            initCanvasSize();
+            initParticles();
+        });
+
+        // Mouse / Touch Parallax listeners
+        window.addEventListener('mousemove', (e) => {
+            const normX = (e.clientX / window.innerWidth) * 2 - 1;
+            const normY = (e.clientY / window.innerHeight) * 2 - 1;
+            mouse.targetX = normX * 18 * config.parallaxSensitivity;
+            mouse.targetY = normY * 12 * config.parallaxSensitivity;
+        });
+
+        window.addEventListener('deviceorientation', (e) => {
+            if (e.gamma !== null && e.beta !== null) {
+                mouse.targetX = (e.gamma / 30) * 18 * config.parallaxSensitivity;
+                mouse.targetY = ((e.beta - 45) / 30) * 12 * config.parallaxSensitivity;
+            }
+        });
+
+        // Spider-Sense Surge Click Trigger
+        let surgeIntensity = 0;
+        function triggerSpiderSense() {
+            surgeIntensity = 1.0;
+            surgeFlash.classList.add('active');
+            setTimeout(() => surgeFlash.classList.remove('active'), 250);
+            
+            // Audio cue if audio enabled
+            if (config.audioEnabled && audioCtx) {
+                playSpiderSenseSound();
+            }
+        }
+
+        canvas.addEventListener('click', triggerSpiderSense);
+        document.getElementById('dockSurge').addEventListener('click', triggerSpiderSense);
+        document.getElementById('dynamicIsland').addEventListener('click', triggerSpiderSense);
+
+        /* =====================================================================
+           RENDER LOOP (60 FPS Seamless Harmonic Motion)
+        ===================================================================== */
+        let startTime = performance.now();
+
+        function renderLoop(now) {
+            if (!config.isInteractive) {
+                requestAnimationFrame(renderLoop);
+                return;
+            }
+
+            // Smooth spring damping for mouse parallax
+            mouse.x += (mouse.targetX - mouse.x) * 0.08;
+            mouse.y += (mouse.targetY - mouse.y) * 0.08;
+
+            if (surgeIntensity > 0) {
+                surgeIntensity *= 0.94;
+                if (surgeIntensity < 0.01) surgeIntensity = 0;
+            }
+
+            const elapsedSec = (now - startTime) / 1000;
+            // Seamless period t in [0.0, 1.0)
+            const t = (elapsedSec % config.loopDuration) / config.loopDuration;
+            const theta = t * Math.PI * 2;
+
+            const W = canvas.width;
+            const H = canvas.height;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // 1. Slow camera breathing movement
+            const camX = Math.sin(theta) * 6 + mouse.x;
+            const camY = Math.cos(theta) * 4 + mouse.y;
+            const camScale = 1.0 + 0.012 * (1.0 - Math.cos(theta)) / 2.0;
+
+            // 2. Spider-Man Autonomous Motion
+            // Upward emergence and forward scale
+            const spideyScale = 1.0 + 0.038 * (1.0 - Math.cos(theta)) / 2.0 + (surgeIntensity * 0.02);
+            const spideyLift = -(config.emergenceLift * (1.0 - Math.cos(theta)) / 2.0) - (surgeIntensity * 8);
+            const spideySway = Math.sin(theta) * 3.5;
+            const spideyBreath = Math.sin(theta * 2.0) * 1.5;
+
+            // 3. Eye Glow Pulse Modulation
+            const basePulse = 0.85 + 0.38 * Math.sin(theta * 2.0 * config.eyePulseRate) + 0.16 * Math.cos(theta * 4.0 * config.eyePulseRate);
+            const pulse = basePulse + (surgeIntensity * 1.6);
+
+            // 4. Background Light Strips Shimmer
+            const shimmer = 0.85 + 0.15 * Math.sin(theta * 3.0) * Math.cos(theta * 5.0);
+
+            // -------------------------------------------------------------
+            // LAYER 1: Background Plate
+            // -------------------------------------------------------------
+            if (images.bg) {
+                ctx.save();
+                const bgX = camX * 0.35 - (W * (camScale - 1.0)) * 0.5;
+                const bgY = camY * 0.35 - (H * (camScale - 1.0)) * 0.5;
+                ctx.drawImage(images.bg, bgX, bgY, W * camScale, H * camScale);
+
+                // LAYER 2: Horizontal Light Strips Dynamic Shimmer
+                if (images.strips) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'screen';
+                    ctx.globalAlpha = 0.65 * shimmer + (surgeIntensity * 0.3);
+                    ctx.drawImage(images.strips, bgX, bgY, W * camScale, H * camScale);
+
+                    // Traveling neon energy packet
+                    const waveProgress = t;
+                    const waveX = bgX + waveProgress * (W * camScale);
+                    const grad = ctx.createLinearGradient(waveX - 80, 0, waveX + 80, 0);
+                    grad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+                    grad.addColorStop(0.5, `rgba(0, 240, 255, ${0.45 * shimmer})`);
+                    grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(bgX, H * 0.25, W * camScale, H * 0.5);
+                    ctx.restore();
+                }
+                ctx.restore();
+            }
+
+            // -------------------------------------------------------------
+            // LAYER 3: Spider-Man Midground Layer
+            // -------------------------------------------------------------
+            if (images.spidey) {
+                ctx.save();
+                const pivotX = W * 0.5;
+                const pivotY = H * 0.80;
+
+                const spideyPosX = camX * 0.85 + spideySway;
+                const spideyPosY = camY * 0.85 + spideyLift + spideyBreath;
+
+                ctx.translate(pivotX + spideyPosX, pivotY + spideyPosY);
+                ctx.scale(spideyScale, spideyScale);
+                ctx.translate(-pivotX, -pivotY);
+
+                // Contact shadow
+                ctx.shadowColor = 'rgba(1, 4, 12, 0.8)';
+                ctx.shadowBlur = 30;
+                ctx.shadowOffsetY = -10;
+                ctx.drawImage(images.spidey, 0, 0, W, H);
+                ctx.shadowColor = 'transparent';
+
+                // Specular Light Sweep across suit
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                const sweepX = -W * 0.5 + t * W * 2.0;
+                const sweepGrad = ctx.createLinearGradient(sweepX - 120, 0, sweepX + 120, H);
+                sweepGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+                sweepGrad.addColorStop(0.5, `rgba(56, 189, 248, ${0.14 + 0.05 * Math.sin(theta)})`);
+                sweepGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                ctx.fillStyle = sweepGrad;
+                ctx.fillRect(0, H * 0.5, W, H * 0.5);
+                ctx.restore();
+
+                // ---------------------------------------------------------
+                // LAYER 4: Glowing Bright White-Blue Eyes
+                // ---------------------------------------------------------
+                // Normalized eye centers
+                const leftEye = { x: W * 0.4489, y: H * 0.6547 };
+                const rightEye = { x: W * 0.5587, y: H * 0.6435 };
+
+                // Bloom Mask Overlay
+                if (images.bloom) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'screen';
+                    ctx.globalAlpha = Math.min(1.0, 0.65 * pulse);
+                    ctx.drawImage(images.bloom, 0, 0, W, H);
+                    ctx.restore();
+                }
+
+                // Render Radiant Eye Flares & Anamorphic streaks
+                for (const eye of [leftEye, rightEye]) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'screen';
+
+                    // Wide Atmospheric Corona
+                    const radOuter = (36 * (W / 1080)) * pulse;
+                    const gradOuter = ctx.createRadialGradient(eye.x, eye.y, 2, eye.x, eye.y, radOuter);
+                    gradOuter.addColorStop(0, `rgba(0, 240, 255, ${0.7 * pulse})`);
+                    gradOuter.addColorStop(0.4, `rgba(14, 165, 233, ${0.35 * pulse})`);
+                    gradOuter.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                    ctx.fillStyle = gradOuter;
+                    ctx.beginPath();
+                    ctx.arc(eye.x, eye.y, radOuter, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Intense Diamond White Core
+                    const radCore = (10 * (W / 1080)) * pulse;
+                    const gradCore = ctx.createRadialGradient(eye.x, eye.y, 0, eye.x, eye.y, radCore);
+                    gradCore.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+                    gradCore.addColorStop(0.4, `rgba(200, 245, 255, ${0.85 * pulse})`);
+                    gradCore.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                    ctx.fillStyle = gradCore;
+                    ctx.beginPath();
+                    ctx.arc(eye.x, eye.y, radCore, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Anamorphic horizontal flare streak
+                    const streakW = (50 * (W / 1080)) * pulse;
+                    const streakH = (3.5 * (H / 1920)) * pulse;
+                    const streakGrad = ctx.createLinearGradient(eye.x - streakW, eye.y, eye.x + streakW, eye.y);
+                    streakGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+                    streakGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.85 * pulse})`);
+                    streakGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                    ctx.fillStyle = streakGrad;
+                    ctx.fillRect(eye.x - streakW, eye.y - streakH / 2, streakW * 2, streakH);
+
+                    ctx.restore();
+                }
+
+                ctx.restore(); // end Spider-Man transform
+            }
+
+            // -------------------------------------------------------------
+            // LAYER 5: Foreground Metallic Ledge (Depth Separation)
+            // -------------------------------------------------------------
+            if (images.ledge) {
+                ctx.save();
+                const ledgeParallaxX = -camX * 0.35;
+                const ledgeParallaxY = -camY * 0.35;
+                ctx.drawImage(images.ledge, ledgeParallaxX, ledgeParallaxY, W, H);
+
+                // Specular rim reflection along top edge of ledge
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                const rimGrad = ctx.createLinearGradient(W * 0.2, H * 0.79, W * 0.8, H * 0.79);
+                rimGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+                rimGrad.addColorStop(0.5, `rgba(56, 189, 248, ${0.22 + 0.1 * Math.sin(theta)})`);
+                rimGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                ctx.fillStyle = rimGrad;
+                ctx.fillRect(0, H * 0.785 + ledgeParallaxY, W, 8);
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // -------------------------------------------------------------
+            // LAYER 6: Seamless 3D Floating Particles
+            // -------------------------------------------------------------
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+
+            for (const p of particles) {
+                // Loop vertical position seamlessly
+                const totalDisp = p.speedY * config.loopDuration;
+                const py = (p.y - t * totalDisp + H * 10) % H;
+                const px = (p.x + Math.sin(p.freqX * theta + p.phaseX) * p.ampX + W * 10) % W;
+
+                // Boundary fade to eliminate popping
+                const fade = Math.sin(Math.PI * (py / H));
+                const alpha = p.alpha * fade * (1.0 + surgeIntensity * 0.5);
+
+                if (alpha > 0.02) {
+                    ctx.fillStyle = p.type === 0 
+                        ? `rgba(0, 240, 255, ${alpha})`
+                        : (p.type === 1 ? `rgba(180, 230, 255, ${alpha})` : `rgba(14, 165, 233, ${alpha * 0.5})`);
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.radius * (W / 1080), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        /* =====================================================================
+           REAL-TIME SMARTPHONE LOCK SCREEN CLOCK
+        ===================================================================== */
+        const lockClock = document.getElementById('lockClock');
+        const lockDate = document.getElementById('lockDate');
+        const carrierTime = document.getElementById('carrierTime');
+
+        function updateLockClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            lockClock.textContent = `${hours}:${minutes}`;
+            carrierTime.textContent = `${hours}:${minutes}`;
+
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            lockDate.textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        setInterval(updateLockClock, 1000);
+        updateLockClock();
+
+        function setClockColor(color) {
+            lockClock.style.color = color;
+            lockClock.style.textShadow = `0 4px 20px rgba(0,0,0,0.9), 0 0 35px ${color}44`;
+        }
+
+        /* =====================================================================
+           UI CONTROLS & HUD INTERACTIONS
+        ===================================================================== */
+        // Toggle Lockscreen Clock & Date
+        let clockVisible = true;
+        const clockHeader = document.querySelector('.clock-header');
+        const btnToggleClock = document.getElementById('btnToggleClock');
+        const dockToggleClock = document.getElementById('dockToggleClock');
+        const dockClockLabel = document.getElementById('dockClockLabel');
+        const clockColorRow = document.getElementById('clockColorRow');
+
+        function toggleClock() {
+            clockVisible = !clockVisible;
+            if (clockHeader) {
+                clockHeader.classList.toggle('clock-hidden', !clockVisible);
+            }
+            if (btnToggleClock) {
+                btnToggleClock.textContent = clockVisible ? 'Clock: ON' : 'Clock: OFF';
+                btnToggleClock.style.background = clockVisible ? 'rgba(0,240,255,0.22)' : 'rgba(255,255,255,0.08)';
+                btnToggleClock.style.color = clockVisible ? '#00f0ff' : '#94a3b8';
+                btnToggleClock.style.borderColor = clockVisible ? 'rgba(0,240,255,0.4)' : 'rgba(255,255,255,0.15)';
+            }
+            if (dockClockLabel) {
+                dockClockLabel.textContent = clockVisible ? 'Clock: ON' : 'Clock: OFF';
+            }
+            if (clockColorRow) {
+                clockColorRow.style.opacity = clockVisible ? '1' : '0.35';
+                clockColorRow.style.pointerEvents = clockVisible ? 'auto' : 'none';
+            }
+        }
+
+        if (btnToggleClock) btnToggleClock.addEventListener('click', toggleClock);
+        if (dockToggleClock) dockToggleClock.addEventListener('click', toggleClock);
+
+        // Toggle Lockscreen Widgets & Battery
+        let widgetsVisible = true;
+        const widgetsRow = document.querySelector('.widgets-row');
+        const btnToggleWidgets = document.getElementById('btnToggleWidgets');
+        const dockToggleWidgets = document.getElementById('dockToggleWidgets');
+        const dockWidgetsLabel = document.getElementById('dockWidgetsLabel');
+
+        function toggleWidgets() {
+            widgetsVisible = !widgetsVisible;
+            if (widgetsRow) {
+                widgetsRow.classList.toggle('widgets-hidden', !widgetsVisible);
+            }
+            if (btnToggleWidgets) {
+                btnToggleWidgets.textContent = widgetsVisible ? 'Battery/Widgets: ON' : 'Battery/Widgets: OFF';
+                btnToggleWidgets.style.background = widgetsVisible ? 'rgba(16,185,129,0.22)' : 'rgba(255,255,255,0.08)';
+                btnToggleWidgets.style.color = widgetsVisible ? '#10b981' : '#94a3b8';
+                btnToggleWidgets.style.borderColor = widgetsVisible ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.15)';
+            }
+            if (dockWidgetsLabel) {
+                dockWidgetsLabel.textContent = widgetsVisible ? 'Battery: ON' : 'Battery: OFF';
+            }
+        }
+
+        if (btnToggleWidgets) btnToggleWidgets.addEventListener('click', toggleWidgets);
+        if (dockToggleWidgets) dockToggleWidgets.addEventListener('click', toggleWidgets);
+
+        // Toggle Lockscreen UI Overlays
+        let uiVisible = true;
+        const dockToggleUI = document.getElementById('dockToggleUI');
+        const uiToggleLabel = document.getElementById('uiToggleLabel');
+
+        function toggleUI() {
+            uiVisible = !uiVisible;
+            lockscreenUI.classList.toggle('hidden', !uiVisible);
+            uiToggleLabel.textContent = uiVisible ? 'Hide UI' : 'Show UI';
+        }
+        dockToggleUI.addEventListener('click', toggleUI);
+
+        // Toggle Frameless / Full Device
+        let isFrameless = false;
+        const dockToggleFrame = document.getElementById('dockToggleFrame');
+        const frameToggleLabel = document.getElementById('frameToggleLabel');
+
+        dockToggleFrame.addEventListener('click', () => {
+            isFrameless = !isFrameless;
+            stageWrapper.classList.toggle('borderless', isFrameless);
+            frameToggleLabel.textContent = isFrameless ? 'Phone Frame' : 'Frameless';
+            initCanvasSize();
+        });
+
+        // Mode Switcher: Interactive vs Video MP4
+        const tabInteractive = document.getElementById('tabInteractive');
+        const tabVideo = document.getElementById('tabVideo');
+
+        tabInteractive.addEventListener('click', () => {
+            config.isInteractive = true;
+            tabInteractive.classList.add('active');
+            tabVideo.classList.remove('active');
+            canvas.style.display = 'block';
+            video.style.display = 'none';
+            video.pause();
+        });
+
+        tabVideo.addEventListener('click', () => {
+            config.isInteractive = false;
+            tabVideo.classList.add('active');
+            tabInteractive.classList.remove('active');
+            canvas.style.display = 'none';
+            video.style.display = 'block';
+            video.play().catch(e => console.log('Video autoplay:', e));
+        });
+
+        // HUD Minimizing
+        const desktopHud = document.getElementById('desktopHud');
+        const hudCloseBtn = document.getElementById('hudCloseBtn');
+        const hudOpenTrigger = document.getElementById('hudOpenTrigger');
+
+        hudCloseBtn.addEventListener('click', () => {
+            desktopHud.classList.add('minimized');
+            hudOpenTrigger.style.display = 'flex';
+        });
+
+        hudOpenTrigger.addEventListener('click', () => {
+            desktopHud.classList.remove('minimized');
+            hudOpenTrigger.style.display = 'none';
+        });
+
+        // Customizer Sliders
+        document.getElementById('sliderEyePulse').addEventListener('input', (e) => {
+            config.eyePulseRate = parseFloat(e.target.value);
+            document.getElementById('valEyePulse').textContent = `${config.eyePulseRate}x`;
+        });
+
+        document.getElementById('sliderEmergence').addEventListener('input', (e) => {
+            config.emergenceLift = parseFloat(e.target.value);
+            document.getElementById('valEmergence').textContent = `${config.emergenceLift}px`;
+        });
+
+        document.getElementById('sliderParallax').addEventListener('input', (e) => {
+            config.parallaxSensitivity = parseFloat(e.target.value) / 100.0;
+            document.getElementById('valParallax').textContent = `${e.target.value}%`;
+        });
+
+        document.getElementById('sliderParticles').addEventListener('input', (e) => {
+            config.particleCount = parseInt(e.target.value);
+            document.getElementById('valParticles').textContent = config.particleCount;
+            initParticles();
+        });
+
+        // 4K Snapshot Tool
+        document.getElementById('btnSnapshot').addEventListener('click', () => {
+            const snapCanvas = document.createElement('canvas');
+            snapCanvas.width = 1080;
+            snapCanvas.height = 1920;
+            const snapCtx = snapCanvas.getContext('2d');
+            snapCtx.drawImage(canvas, 0, 0, 1080, 1920);
+
+            const a = document.createElement('a');
+            a.download = `SpiderMan_Lockscreen_${Date.now()}.png`;
+            a.href = snapCanvas.toDataURL('image/png');
+            a.click();
+        });
+
+        // Fullscreen Toggle
+        document.getElementById('btnFullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Keyboard Shortcuts (Space: Hide UI, F: Fullscreen, S: Surge)
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                toggleUI();
+            } else if (e.code === 'KeyF') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+                else document.exitFullscreen();
+            } else if (e.code === 'KeyS') {
+                triggerSpiderSense();
+            }
+        });
+
+        /* =====================================================================
+           PROCEDURAL WEB AUDIO (Futuristic Cinematic Atmosphere)
+        ===================================================================== */
+        let audioCtx = null;
+        let droneOsc1 = null;
+        let droneOsc2 = null;
+        let droneGain = null;
+
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // Sub drone oscillator
+            droneOsc1 = audioCtx.createOscillator();
+            droneOsc1.type = 'sine';
+            droneOsc1.frequency.setValueAtTime(55, audioCtx.currentTime); // 55Hz (A1)
+
+            droneOsc2 = audioCtx.createOscillator();
+            droneOsc2.type = 'triangle';
+            droneOsc2.frequency.setValueAtTime(110, audioCtx.currentTime); // 110Hz
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(140, audioCtx.currentTime);
+
+            droneGain = audioCtx.createGain();
+            droneGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+
+            droneOsc1.connect(filter);
+            droneOsc2.connect(filter);
+            filter.connect(droneGain);
+            droneGain.connect(audioCtx.destination);
+
+            droneOsc1.start();
+            droneOsc2.start();
+        }
+
+        const dockAudio = document.getElementById('dockAudio');
+        const audioIcon = document.getElementById('audioIcon');
+
+        dockAudio.addEventListener('click', () => {
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            config.audioEnabled = !config.audioEnabled;
+            if (config.audioEnabled) {
+                droneGain.gain.linearRampToValueAtTime(0.09, audioCtx.currentTime + 1.5);
+                audioIcon.textContent = '🔊';
+                dockAudio.classList.add('active');
+            } else {
+                droneGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
+                audioIcon.textContent = '🔈';
+                dockAudio.classList.remove('active');
+            }
+        });
+
+        function playSpiderSenseSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+            osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.35);
+
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.35);
+        }
+
+        // Haptic button click feedback
+        function playButtonHaptic() {
+            if (!config.audioEnabled || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.06);
+        }
+
+        document.getElementById('btnFlashlight').addEventListener('click', playButtonHaptic);
+        document.getElementById('btnCamera').addEventListener('click', playButtonHaptic);
+    </script>
+</body>
+</html>

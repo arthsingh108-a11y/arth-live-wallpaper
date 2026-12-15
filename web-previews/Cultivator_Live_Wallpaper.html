@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascendant Cultivator — 16:9 3D Donghua Cinematic Live Wallpaper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-void: #030712;
+            --gold-accent: #f59e0b;
+            --gold-light: #fbbf24;
+            --gold-glow: rgba(245, 158, 11, 0.35);
+            --cyan-accent: #06b6d4;
+            --cyan-glow: rgba(6, 182, 212, 0.4);
+            --purple-mystic: #8b5cf6;
+            --glass-bg: rgba(10, 15, 29, 0.78);
+            --glass-border: rgba(245, 158, 11, 0.22);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-void);
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* 16:9 Cinematic Viewport Container */
+        .stage-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #010409;
+        }
+
+        .wallpaper-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease-out;
+            will-change: transform;
+        }
+
+        video#cultivatorVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Interactive Qi Particle Canvas Overlay */
+        canvas#particleCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Top Bar Cinematic HUD */
+        .top-hud {
+            position: absolute;
+            top: 24px;
+            left: 28px;
+            right: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .title-badge {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: rgba(3, 7, 18, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(245, 158, 11, 0.08);
+            pointer-events: auto;
+        }
+
+        .title-badge h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fffbeb, #fbbf24, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .title-badge .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan-accent);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.4; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .quick-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .hud-btn {
+            background: rgba(10, 16, 30, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        .hud-btn:hover {
+            border-color: var(--gold-light);
+            background: rgba(20, 30, 55, 0.88);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--gold-glow);
+        }
+
+        .hud-btn.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(139, 92, 246, 0.2));
+            border-color: var(--gold-accent);
+            color: #fef3c7;
+        }
+
+        /* Floating Windows / Control Hub (Right Side) */
+        .controls-hub {
+            position: absolute;
+            right: 28px;
+            bottom: 84px;
+            width: 320px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65), inset 0 0 20px rgba(245, 158, 11, 0.05);
+            z-index: 45;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+        }
+
+        .controls-hub.collapsed {
+            transform: translateX(360px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+        }
+
+        .hub-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #fde68a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hub-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.15s;
+        }
+
+        .hub-close:hover {
+            color: #fff;
+        }
+
+        .control-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-row label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-row input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .control-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold-accent);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--gold-glow);
+            transition: transform 0.15s;
+        }
+
+        .control-row input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .spec-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .spec-item span:first-child {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .spec-item span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.35);
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.45);
+        }
+
+        /* Simulated Windows 11 Desktop Overlay */
+        .win11-desktop {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .win11-desktop.hidden {
+            opacity: 0;
+        }
+
+        .win11-desktop.hidden * {
+            pointer-events: none !important;
+        }
+
+        /* Desktop Icons */
+        .desktop-icons {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            pointer-events: auto;
+        }
+
+        .desktop-icon {
+            width: 76px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 6px 4px;
+            transition: background 0.15s;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .icon-symbol {
+            font-size: 36px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+        }
+
+        .icon-name {
+            font-size: 11px;
+            color: #f8fafc;
+            text-align: center;
+            font-weight: 400;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+            line-height: 1.2;
+        }
+
+        /* Simulated Windows 11 Taskbar */
+        .win11-taskbar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            pointer-events: auto;
+            z-index: 50;
+        }
+
+        .taskbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 140px;
+        }
+
+        .widget-weather {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #cbd5e1;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .widget-weather:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .taskbar-center {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .taskbar-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .taskbar-icon:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .taskbar-icon.active::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            width: 16px;
+            height: 3px;
+            border-radius: 2px;
+            background: var(--gold-light);
+            box-shadow: 0 0 6px var(--gold-accent);
+        }
+
+        .taskbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .tray-cluster {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .tray-cluster:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tray-clock {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 11px;
+            line-height: 1.25;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .tray-clock:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Instructions Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            width: 580px;
+            max-width: 90vw;
+            background: rgba(13, 20, 36, 0.95);
+            border: 1px solid var(--gold-light);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px var(--gold-glow);
+            border-radius: 18px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 20px;
+            color: #fde68a;
+        }
+
+        .guide-step {
+            display: flex;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--gold-accent);
+            color: #030712;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-text h4 {
+            font-size: 14px;
+            margin-bottom: 3px;
+            color: #f1f5f9;
+        }
+
+        .step-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 16:9 Viewport Stage -->
+    <div class="stage-container" id="stageContainer">
+        <div class="wallpaper-frame" id="wallpaperFrame">
+            <!-- 1080p 60FPS Video Loop -->
+            <video id="cultivatorVideo" autoplay loop muted playsinline>
+                <source src="Cultivator_Donghua_Live_Wallpaper_1080p.mp4" type="video/mp4">
+            </video>
+            <!-- Canvas Overlay for Interactive Realtime Qi Particles -->
+            <canvas id="particleCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Top Cinematic HUD -->
+    <header class="top-hud">
+        <div class="title-badge">
+            <h1>Ascendant Cultivator</h1>
+            <div class="subtitle">
+                <span class="pulse-dot"></span>
+                <span>16:9 CINEMATIC 3D LIVE WALLPAPER • UNREAL ENGINE 5</span>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="hud-btn" id="soundToggleBtn">
+                <span id="soundIcon">🔇</span>
+                <span id="soundText">Ambient Sound: Off</span>
+            </button>
+            <button class="hud-btn" id="desktopModeBtn">
+                <span>🖥️</span>
+                <span>Laptop Desktop: On</span>
+            </button>
+            <button class="hud-btn" id="settingsToggleBtn">
+                <span>⚙️</span>
+                <span>Settings</span>
+            </button>
+            <button class="hud-btn" id="guideBtn">
+                <span>📖</span>
+                <span>Windows Setup</span>
+            </button>
+            <button class="hud-btn" id="fullscreenBtn">
+                <span>⛶</span>
+                <span>Fullscreen</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Simulated Windows 11 Desktop Overlay -->
+    <div class="win11-desktop" id="win11Desktop">
+        <!-- Desktop Icons Grid -->
+        <div class="desktop-icons">
+            <div class="desktop-icon">
+                <div class="icon-symbol">🗑️</div>
+                <div class="icon-name">Recycle Bin</div>
+            </div>
+            <div class="desktop-icon">
+                <div class="icon-symbol">⚔️</div>
+                <div class="icon-name">Cultivator Realm</div>
+            </div>
+            <div class="desktop-icon">
+                <div class="icon-symbol">🎮</div>
+                <div class="icon-name">Steam</div>
+            </div>
+            <div class="desktop-icon">
+                <div class="icon-symbol">🌐</div>
+                <div class="icon-name">Unreal Engine</div>
+            </div>
+            <div class="desktop-icon">
+                <div class="icon-symbol">📁</div>
+                <div class="icon-name">Live Wallpapers</div>
+            </div>
+        </div>
+
+        <!-- Windows 11 Taskbar -->
+        <div class="win11-taskbar">
+            <div class="taskbar-left">
+                <div class="widget-weather">
+                    <span>⛅</span>
+                    <span>22°C Clear</span>
+                </div>
+            </div>
+
+            <div class="taskbar-center">
+                <div class="taskbar-icon">🪟</div>
+                <div class="taskbar-icon">🔍</div>
+                <div class="taskbar-icon">📂</div>
+                <div class="taskbar-icon active">✨</div>
+                <div class="taskbar-icon">🌐</div>
+                <div class="taskbar-icon">💬</div>
+            </div>
+
+            <div class="taskbar-right">
+                <div class="tray-cluster">
+                    <span>📶</span>
+                    <span>🔊</span>
+                    <span>🔋 96%</span>
+                </div>
+                <div class="tray-clock" id="trayClock">
+                    <span id="clockTime">12:30 PM</span>
+                    <span id="clockDate">10/09/2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Settings / Control Hub -->
+    <aside class="controls-hub" id="controlsHub">
+        <div class="hub-header">
+            <h3><span>✨</span> Live Controls</h3>
+            <button class="hub-close" id="hubCloseBtn">✕</button>
+        </div>
+
+        <div class="control-row">
+            <label>
+                <span>3D Parallax Depth</span>
+                <span id="parallaxVal">100%</span>
+            </label>
+            <input type="range" id="parallaxSlider" min="0" max="250" value="100">
+        </div>
+
+        <div class="control-row">
+            <label>
+                <span>Interactive Qi Aura</span>
+                <span id="qiDensityVal">High</span>
+            </label>
+            <input type="range" id="qiDensitySlider" min="20" max="150" value="80">
+        </div>
+
+        <div class="control-row">
+            <label>
+                <span>Atmospheric Tone</span>
+                <span id="toneName">Ethereal Blue</span>
+            </label>
+            <input type="range" id="toneSlider" min="0" max="2" value="0" step="1">
+        </div>
+
+        <div class="control-row">
+            <label>
+                <span>Taskbar Digital Clock</span>
+                <span id="clockStatusLabel">Visible</span>
+            </label>
+            <div style="margin-top: 6px;">
+                <button id="btnToggleTrayClock" style="padding: 6px 14px; font-size: 12px; background: rgba(0,240,255,0.2); color:#00f0ff; border: 1px solid rgba(0,240,255,0.4); border-radius: 6px; cursor: pointer;">
+                    🕒 Clock: ON
+                </button>
+            </div>
+        </div>
+
+        <div class="specs-grid">
+            <div class="spec-item">
+                <span>Aspect Ratio</span>
+                <span>16:9 Widescreen</span>
+            </div>
+            <div class="spec-item">
+                <span>Resolution</span>
+                <span>1920 × 1080</span>
+            </div>
+            <div class="spec-item">
+                <span>Frame Rate</span>
+                <span>60 FPS Seamless</span>
+            </div>
+            <div class="spec-item">
+                <span>Engine / Tech</span>
+                <span>UE5 Donghua 3D</span>
+            </div>
+        </div>
+
+        <a href="Cultivator_Donghua_Live_Wallpaper_1080p.mp4" download="Cultivator_Donghua_Live_Wallpaper_1080p.mp4" class="download-btn">
+            <span>📥</span>
+            <span>Download Master MP4 Video</span>
+        </a>
+    </aside>
+
+    <!-- Setup Guide Modal -->
+    <div class="modal-backdrop" id="guideModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Windows Laptop Setup Guide</h2>
+                <button class="hub-close" id="modalCloseBtn">✕</button>
+            </div>
+
+            <div class="guide-step">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                    <h4>Option A: Lively Wallpaper (Free & Open Source)</h4>
+                    <p>Install Lively Wallpaper from Microsoft Store or GitHub. Drag and drop <code>Cultivator_Donghua_Live_Wallpaper_1080p.mp4</code> or this HTML file directly into the Lively library window and click Set as Wallpaper.</p>
+                </div>
+            </div>
+
+            <div class="guide-step">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                    <h4>Option B: Wallpaper Engine (Steam)</h4>
+                    <p>Open Wallpaper Engine → click "Wallpaper Editor" → "Create Wallpaper" → select the <code>Cultivator_Donghua_Live_Wallpaper_1080p.mp4</code> file → Apply to desktop.</p>
+                </div>
+            </div>
+
+            <div class="guide-step">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                    <h4>Option C: Auto-Looping Windows Media / Lock Screen</h4>
+                    <p>Place the MP4 file in your Windows Videos folder and set it to repeat seamlessly across any laptop screen.</p>
+                </div>
+            </div>
+
+            <button class="download-btn" id="gotItBtn" style="margin-top: 8px;">
+                Got it, let's cultivate!
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio & Interactive Engine Script -->
+    <script>
+        // DOM Elements
+        const stage = document.getElementById('stageContainer');
+        const frame = document.getElementById('wallpaperFrame');
+        const video = document.getElementById('cultivatorVideo');
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        const win11Desktop = document.getElementById('win11Desktop');
+        const desktopModeBtn = document.getElementById('desktopModeBtn');
+        const controlsHub = document.getElementById('controlsHub');
+        const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+        const hubCloseBtn = document.getElementById('hubCloseBtn');
+        const guideModal = document.getElementById('guideModal');
+        const guideBtn = document.getElementById('guideBtn');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const gotItBtn = document.getElementById('gotItBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundText = document.getElementById('soundText');
+        const parallaxSlider = document.getElementById('parallaxSlider');
+        const parallaxVal = document.getElementById('parallaxVal');
+        const qiDensitySlider = document.getElementById('qiDensitySlider');
+        const qiDensityVal = document.getElementById('qiDensityVal');
+        const toneSlider = document.getElementById('toneSlider');
+        const toneName = document.getElementById('toneName');
+
+        // Clock Update
+        let trayClockVisible = true;
+        const trayClockEl = document.getElementById('trayClock');
+        const btnToggleTrayClock = document.getElementById('btnToggleTrayClock');
+        const clockStatusLabel = document.getElementById('clockStatusLabel');
+
+        function toggleTrayClock() {
+            trayClockVisible = !trayClockVisible;
+            if (trayClockEl) {
+                trayClockEl.style.display = trayClockVisible ? 'flex' : 'none';
+            }
+            if (btnToggleTrayClock) {
+                btnToggleTrayClock.textContent = trayClockVisible ? '🕒 Clock: ON' : '🕒 Clock: OFF';
+                btnToggleTrayClock.style.background = trayClockVisible ? 'rgba(0,240,255,0.2)' : 'rgba(255,255,255,0.08)';
+                btnToggleTrayClock.style.color = trayClockVisible ? '#00f0ff' : '#94a3b8';
+            }
+            if (clockStatusLabel) {
+                clockStatusLabel.textContent = trayClockVisible ? 'Visible' : 'Hidden';
+            }
+        }
+
+        if (btnToggleTrayClock) btnToggleTrayClock.addEventListener('click', toggleTrayClock);
+        if (trayClockEl) trayClockEl.addEventListener('click', toggleTrayClock);
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' });
+            document.getElementById('clockTime').textContent = timeStr;
+            document.getElementById('clockDate').textContent = dateStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 3D Parallax Physics
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+        let parallaxMultiplier = 1.0;
+
+        window.addEventListener('mousemove', (e) => {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            targetX = (e.clientX - cx) / cx;
+            targetY = (e.clientY - cy) / cy;
+
+            // Spawn mouse interactive qi burst
+            spawnInteractiveQi(e.clientX, e.clientY);
+        });
+
+        parallaxSlider.addEventListener('input', (e) => {
+            parallaxMultiplier = parseFloat(e.target.value) / 100.0;
+            parallaxVal.textContent = `${e.target.value}%`;
+        });
+
+        // Atmospheric Tone Adjustment
+        const tones = [
+            { name: "Ethereal Blue", filter: "none" },
+            { name: "Celestial Twilight", filter: "hue-rotate(25deg) saturate(1.15) contrast(1.05)" },
+            { name: "Immortal Moonlight", filter: "hue-rotate(-20deg) brightness(1.05) saturate(0.95)" }
+        ];
+
+        toneSlider.addEventListener('input', (e) => {
+            const idx = parseInt(e.target.value);
+            toneName.textContent = tones[idx].name;
+            video.style.filter = tones[idx].filter;
+        });
+
+        // Desktop Toggle
+        desktopModeBtn.addEventListener('click', () => {
+            win11Desktop.classList.toggle('hidden');
+            const isOn = !win11Desktop.classList.contains('hidden');
+            desktopModeBtn.querySelector('span:last-child').textContent = isOn ? 'Laptop Desktop: On' : 'Laptop Desktop: Off';
+            desktopModeBtn.classList.toggle('active', isOn);
+        });
+
+        // Settings Hub Toggle
+        settingsToggleBtn.addEventListener('click', () => {
+            controlsHub.classList.toggle('collapsed');
+        });
+        hubCloseBtn.addEventListener('click', () => {
+            controlsHub.classList.add('collapsed');
+        });
+
+        // Guide Modal
+        guideBtn.addEventListener('click', () => guideModal.classList.add('open'));
+        modalCloseBtn.addEventListener('click', () => guideModal.classList.remove('open'));
+        gotItBtn.addEventListener('click', () => guideModal.classList.remove('open'));
+
+        // Fullscreen
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Web Audio Generative Xianxia Guqin Ambient Soundscape
+        let audioCtx = null;
+        let isAudioPlaying = false;
+        let ambientGain = null;
+        let soundInterval = null;
+
+        function initAmbientSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                ambientGain = audioCtx.createGain();
+                ambientGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                ambientGain.connect(audioCtx.destination);
+            }
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Synthesize wind & ethereal mountain resonance
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(320, audioCtx.currentTime);
+            filter.Q.setValueAtTime(3.0, audioCtx.currentTime);
+
+            whiteNoise.connect(filter);
+            filter.connect(ambientGain);
+            whiteNoise.start();
+
+            // Periodic pentatonic guqin chime notes (Gong, Shang, Jue, Zhi, Yu)
+            const pentatonicFrequencies = [220.00, 246.94, 277.18, 329.63, 369.99, 440.00, 493.88];
+            soundInterval = setInterval(() => {
+                if (!isAudioPlaying) return;
+                const noteFreq = pentatonicFrequencies[Math.floor(Math.random() * pentatonicFrequencies.length)];
+                playGuqinPluck(noteFreq);
+            }, 3200);
+        }
+
+        function playGuqinPluck(freq) {
+            if (!audioCtx || !isAudioPlaying) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.8);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 4.0);
+        }
+
+        soundToggleBtn.addEventListener('click', () => {
+            isAudioPlaying = !isAudioPlaying;
+            if (isAudioPlaying) {
+                initAmbientSound();
+                soundIcon.textContent = '🔊';
+                soundText.textContent = 'Ambient Sound: On';
+                soundToggleBtn.classList.add('active');
+            } else {
+                if (soundInterval) clearInterval(soundInterval);
+                if (ambientGain) ambientGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                soundIcon.textContent = '🔇';
+                soundText.textContent = 'Ambient Sound: Off';
+                soundToggleBtn.classList.remove('active');
+            }
+        });
+
+        // Realtime Interactive Particle System
+        let particles = [];
+        let canvasW = 0, canvasH = 0;
+
+        function resizeCanvas() {
+            canvasW = window.innerWidth;
+            canvasH = window.innerHeight;
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createAmbientParticle() {
+            const isGold = Math.random() > 0.45;
+            return {
+                x: Math.random() * canvasW,
+                y: canvasH + 20,
+                vx: (Math.random() - 0.4) * 0.8,
+                vy: -(0.5 + Math.random() * 1.5),
+                radius: 1.5 + Math.random() * 3.5,
+                alpha: 0.2 + Math.random() * 0.6,
+                isGold: isGold,
+                life: 0,
+                maxLife: 200 + Math.random() * 200
+            };
+        }
+
+        function spawnInteractiveQi(x, y) {
+            for (let i = 0; i < 3; i++) {
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 20,
+                    y: y + (Math.random() - 0.5) * 20,
+                    vx: (Math.random() - 0.5) * 2.2,
+                    vy: -(1.0 + Math.random() * 2.5),
+                    radius: 2.0 + Math.random() * 3.0,
+                    alpha: 0.8,
+                    isGold: Math.random() > 0.35,
+                    life: 0,
+                    maxLife: 80 + Math.random() * 60
+                });
+            }
+        }
+
+        // Initialize particles
+        let maxParticles = 80;
+        qiDensitySlider.addEventListener('input', (e) => {
+            maxParticles = parseInt(e.target.value);
+            qiDensityVal.textContent = maxParticles > 100 ? 'Ultra' : maxParticles > 50 ? 'High' : 'Normal';
+        });
+
+        for (let i = 0; i < maxParticles; i++) {
+            const p = createAmbientParticle();
+            p.y = Math.random() * canvasH;
+            particles.push(p);
+        }
+
+        // Main Animation Loop
+        function animate() {
+            // Smooth Parallax Interpolation
+            currentX += (targetX - currentX) * 0.05;
+            currentY += (targetY - currentY) * 0.05;
+            const px = currentX * 16 * parallaxMultiplier;
+            const py = currentY * 9 * parallaxMultiplier;
+            frame.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${1.025 + 0.015 * parallaxMultiplier})`;
+
+            // Render Particles
+            ctx.clearRect(0, 0, canvasW, canvasH);
+
+            if (particles.length < maxParticles && Math.random() < 0.4) {
+                particles.push(createAmbientParticle());
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life++;
+
+                const progress = p.life / p.maxLife;
+                const currentAlpha = p.alpha * Math.sin(progress * Math.PI);
+
+                if (currentAlpha <= 0.01 || p.y < -20 || p.x < -20 || p.x > canvasW + 20) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
+                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.5);
+                if (p.isGold) {
+                    grad.addColorStop(0, `rgba(255, 235, 180, ${currentAlpha})`);
+                    grad.addColorStop(0.5, `rgba(245, 158, 11, ${currentAlpha * 0.6})`);
+                    grad.addColorStop(1, `rgba(217, 119, 6, 0)`);
+                } else {
+                    grad.addColorStop(0, `rgba(200, 245, 255, ${currentAlpha})`);
+                    grad.addColorStop(0.5, `rgba(6, 182, 212, ${currentAlpha * 0.6})`);
+                    grad.addColorStop(1, `rgba(14, 165, 233, 0)`);
+                }
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

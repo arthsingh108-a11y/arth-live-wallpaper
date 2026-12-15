@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spider-Man: Cyber Vantage — 16:9 Widescreen Desktop Live Wallpaper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #020612;
+            --neon-blue: #00f0ff;
+            --neon-azure: #0ea5e9;
+            --panel-bg: rgba(6, 12, 26, 0.82);
+            --panel-border: rgba(0, 240, 255, 0.25);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* 16:9 Widescreen Video Stage */
+        .video-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #01040a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video#desktopVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Simulated macOS / Desktop Icons Overlay */
+        .desktop-icons-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 20;
+            padding: 40px 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 90px);
+            grid-auto-flow: column;
+            grid-template-rows: repeat(auto-fill, 100px);
+            gap: 20px 24px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .desktop-icons-overlay.hidden {
+            opacity: 0 !important;
+        }
+
+        .desktop-icon-item {
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            pointer-events: auto;
+            border-radius: 8px;
+            padding: 6px 4px;
+            transition: background 0.15s;
+        }
+
+        .desktop-icon-item:hover {
+            background: rgba(0, 240, 255, 0.15);
+            outline: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .icon-glyph {
+            font-size: 38px;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+        }
+
+        .icon-label {
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 2px 10px rgba(0, 0, 0, 0.8);
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* Top macOS Menu Bar Simulation */
+        .macos-menubar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 28px;
+            background: rgba(8, 14, 26, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #e2e8f0;
+            z-index: 30;
+            transition: opacity 0.3s;
+        }
+
+        .macos-menubar.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .menubar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menubar-apple {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .menubar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 11px;
+        }
+
+        /* Floating Modern HUD Controls */
+        .desktop-hud {
+            position: fixed;
+            bottom: 24px;
+            right: 28px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 16px 20px;
+            z-index: 50;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 240, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 320px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .desktop-hud.minimized {
+            transform: translateY(120px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hud-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hud-badge {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--neon-blue);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        .hud-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .hud-desc {
+            font-size: 11px;
+            color: var(--text-sub);
+            line-height: 1.4;
+        }
+
+        .hud-btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .hud-btn {
+            flex: 1;
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: #e0f2fe;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .hud-btn:hover {
+            background: rgba(0, 240, 255, 0.24);
+            border-color: var(--neon-blue);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .hud-btn.primary {
+            background: linear-gradient(135deg, #0284c7, #00f0ff);
+            border: none;
+            color: #020612;
+            font-weight: 700;
+        }
+
+        /* Floating Bottom Dock Quick Bar */
+        .bottom-dock {
+            position: fixed;
+            bottom: 24px;
+            left: 28px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--panel-border);
+            border-radius: 30px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 50;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .dock-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .dock-btn:hover, .dock-btn.active {
+            color: var(--neon-blue);
+            background: rgba(0, 240, 255, 0.12);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 16:9 Widescreen Video Display -->
+    <div class="video-container">
+        <video id="desktopVideo" src="SpiderMan_Cyber_Desktop_16x9.mp4" autoplay loop muted playsinline></video>
+    </div>
+
+    <!-- Simulated macOS Top Menu Bar -->
+    <header class="macos-menubar" id="menuBar">
+        <div class="menubar-left">
+            <span class="menubar-apple"></span>
+            <span style="font-weight: 700;">Finder</span>
+            <span>File</span>
+            <span>Edit</span>
+            <span>View</span>
+            <span>Go</span>
+            <span>Window</span>
+            <span>Help</span>
+        </div>
+        <div class="menubar-right">
+            <span>Battery 98%</span>
+            <span>Wi-Fi 6E</span>
+            <span>Spider-Sense: Safe</span>
+            <span id="menuClock">Wed 7:30 PM</span>
+        </div>
+    </header>
+
+    <!-- Simulated Desktop Icons Overlay -->
+    <div class="desktop-icons-overlay" id="iconsOverlay">
+        <div class="desktop-icon-item">
+            <div class="icon-glyph">💾</div>
+            <div class="icon-label">Macintosh HD</div>
+        </div>
+        <div class="desktop-icon-item">
+            <div class="icon-glyph">📁</div>
+            <div class="icon-label">Cyber Projects</div>
+        </div>
+        <div class="desktop-icon-item">
+            <div class="icon-glyph">⚡</div>
+            <div class="icon-label">Spider-Suit OS</div>
+        </div>
+        <div class="desktop-icon-item">
+            <div class="icon-glyph">🌐</div>
+            <div class="icon-label">Stark Net</div>
+        </div>
+        <div class="desktop-icon-item">
+            <div class="icon-glyph">🛠️</div>
+            <div class="icon-label">Arth Wallpaper</div>
+        </div>
+    </div>
+
+    <!-- Bottom Left Quick Dock -->
+    <div class="bottom-dock">
+        <button class="dock-btn active" id="dockToggleClock">
+            <span>🕒</span>
+            <span id="labelClock">Hide Clock</span>
+        </button>
+        <button class="dock-btn active" id="dockToggleIcons">
+            <span>📁</span>
+            <span id="labelIcons">Hide Icons</span>
+        </button>
+        <button class="dock-btn" id="dockAudio">
+            <span id="audioIcon">🔈</span>
+            <span>Atmosphere</span>
+        </button>
+        <button class="dock-btn" id="dockFullscreen">
+            <span>⛶</span>
+            <span>Full Screen</span>
+        </button>
+    </div>
+
+    <!-- Bottom Right HUD Panel -->
+    <aside class="desktop-hud" id="desktopHud">
+        <div class="hud-top-row">
+            <div class="hud-badge">
+                <span class="hud-badge-dot"></span>
+                <span>16:9 60 FPS Desktop Master</span>
+            </div>
+            <button style="background:none; border:none; color:#64748b; cursor:pointer;" id="hudMinimizeBtn">✕</button>
+        </div>
+        <div class="hud-title">Spider-Man: Cyber Vantage</div>
+        <div class="hud-desc">Cinematic 16:9 widescreen animated live wallpaper for desktop/laptop screens. 12-second seamless 60 FPS loop with resting breathing, head micro-sway, glowing cyan-white eyes, and moving blue atmospheric fog.</div>
+
+        <div class="hud-btn-row">
+            <a href="SpiderMan_Cyber_Desktop_16x9.mp4" download="SpiderMan_Cyber_Desktop_16x9.mp4" class="hud-btn primary">
+                <span>⬇️</span> Download 16:9 (.MP4)
+            </a>
+            <a href="assets/spiderman/spiderman_wallpaper_base.jpg" download="SpiderMan_Cyber_Base.jpg" class="hud-btn">
+                <span>🖼️</span> 4K Still
+            </a>
+        </div>
+    </aside>
+
+    <script>
+        const video = document.getElementById('desktopVideo');
+        const iconsOverlay = document.getElementById('iconsOverlay');
+        const menuBar = document.getElementById('menuBar');
+        const dockToggleIcons = document.getElementById('dockToggleIcons');
+        const labelIcons = document.getElementById('labelIcons');
+        const dockFullscreen = document.getElementById('dockFullscreen');
+        const hudMinimizeBtn = document.getElementById('hudMinimizeBtn');
+        const desktopHud = document.getElementById('desktopHud');
+
+        const dockToggleClock = document.getElementById('dockToggleClock');
+        const menuClock = document.getElementById('menuClock');
+        const labelClock = document.getElementById('labelClock');
+        let clockVisible = true;
+
+        // Toggle Clock Display
+        dockToggleClock.addEventListener('click', () => {
+            clockVisible = !clockVisible;
+            menuClock.style.display = clockVisible ? 'inline' : 'none';
+            labelClock.textContent = clockVisible ? 'Hide Clock' : 'Show Clock';
+            dockToggleClock.classList.toggle('active', clockVisible);
+        });
+
+        // Toggle Simulated Desktop Icons
+        let iconsVisible = true;
+        dockToggleIcons.addEventListener('click', () => {
+            iconsVisible = !iconsVisible;
+            iconsOverlay.classList.toggle('hidden', !iconsVisible);
+            menuBar.classList.toggle('hidden', !iconsVisible);
+            labelIcons.textContent = iconsVisible ? 'Hide Icons' : 'Show Icons';
+            dockToggleIcons.classList.toggle('active', iconsVisible);
+        });
+
+        // Fullscreen Toggle
+        dockFullscreen.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // Minimize HUD
+        hudMinimizeBtn.addEventListener('click', () => {
+            desktopHud.classList.add('minimized');
+        });
+
+        // Update Clock
+        function updateClock() {
+            const now = new Date();
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const day = days[now.getDay()];
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('menuClock').textContent = `${day} ${hours}:${mins} ${ampm}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Keyboard Shortcut: Spacebar toggles UI/Icons
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                iconsVisible = !iconsVisible;
+                iconsOverlay.classList.toggle('hidden', !iconsVisible);
+                menuBar.classList.toggle('hidden', !iconsVisible);
+                desktopHud.classList.toggle('minimized', !iconsVisible);
+            }
+        });
+
+        // Procedural Web Audio Atmosphere
+        let audioCtx = null;
+        let droneGain = null;
+        let audioActive = false;
+
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            const osc1 = audioCtx.createOscillator();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(55, audioCtx.currentTime);
+
+            const osc2 = audioCtx.createOscillator();
+            osc2.type = 'sawtooth';
+            osc2.frequency.setValueAtTime(110, audioCtx.currentTime);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(160, audioCtx.currentTime);
+
+            droneGain = audioCtx.createGain();
+            droneGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(droneGain);
+            droneGain.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+        }
+
+        const dockAudio = document.getElementById('dockAudio');
+        const audioIcon = document.getElementById('audioIcon');
+
+        dockAudio.addEventListener('click', () => {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            audioActive = !audioActive;
+            if (audioActive) {
+                droneGain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 1.2);
+                audioIcon.textContent = '🔊';
+                dockAudio.classList.add('active');
+            } else {
+                droneGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
+                audioIcon.textContent = '🔈';
+                dockAudio.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

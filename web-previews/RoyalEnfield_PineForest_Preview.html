@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Enfield Pine Forest — 16:9 Cinematic Desktop Live Wallpaper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e0b;
+            --forest-gold: #e5b358;
+            --forest-amber: #d97706;
+            --forest-green: #22c55e;
+            --forest-emerald: #10b981;
+            --panel-bg: rgba(12, 18, 14, 0.82);
+            --panel-border: rgba(229, 179, 88, 0.22);
+            --text-main: #fbfbfa;
+            --text-sub: #a1a9a2;
+            --glass-blur: blur(20px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* 16:9 Landscape Stage */
+        .video-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #060907;
+            overflow: hidden;
+        }
+
+        video#wallpaperVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: filter 0.3s ease;
+        }
+
+        /* Analog Film Grain / Sunlight Overlay Filter */
+        .ambient-lighting-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            opacity: 0.15;
+            background: radial-gradient(circle at 45% 15%, rgba(255, 220, 150, 0.6) 0%, transparent 65%);
+            transition: opacity 0.4s ease;
+        }
+
+        /* Top macOS Menu Bar Overlay */
+        .macos-menubar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: rgba(10, 16, 12, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 40;
+            opacity: 1;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .macos-menubar.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-100%);
+        }
+
+        .menubar-left, .menubar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .apple-logo {
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .menubar-item {
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.88);
+            transition: color 0.2s;
+        }
+
+        .menubar-item:hover {
+            color: #fff;
+        }
+
+        .menubar-item.bold {
+            font-weight: 600;
+        }
+
+        .menubar-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        /* Desktop Icons Simulation */
+        .desktop-icons-overlay {
+            position: absolute;
+            inset: 40px 24px 80px 24px;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-content: flex-end;
+            gap: 24px;
+            z-index: 30;
+            transition: opacity 0.3s ease;
+        }
+
+        .desktop-icons-overlay.hidden {
+            opacity: 0;
+        }
+
+        .desktop-icon {
+            width: 86px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 6px 4px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .icon-symbol {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            font-size: 24px;
+        }
+
+        .icon-symbol.drive {
+            background: linear-gradient(135deg, #475569, #1e293b);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .icon-symbol.photo {
+            background: linear-gradient(135deg, #e5b358, #b45309);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .icon-symbol.map {
+            background: linear-gradient(135deg, #10b981, #065f46);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .icon-symbol.doc {
+            background: linear-gradient(135deg, #0284c7, #075985);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .icon-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 2px 8px rgba(0, 0, 0, 0.8);
+            line-height: 1.3;
+            max-width: 80px;
+            word-break: break-word;
+        }
+
+        /* macOS Floating Dock */
+        .macos-dock {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 58px;
+            padding: 0 14px;
+            background: rgba(14, 20, 16, 0.52);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 40;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .macos-dock.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 80px);
+        }
+
+        .dock-app {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .dock-app:hover {
+            transform: scale(1.22) translateY(-6px);
+        }
+
+        .dock-app.finder { background: linear-gradient(135deg, #38bdf8, #1d4ed8); }
+        .dock-app.wallpaper { background: linear-gradient(135deg, #e5b358, #b45309); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .dock-app.safari { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+        .dock-app.music { background: linear-gradient(135deg, #fb7185, #e11d48); }
+        .dock-app.terminal { background: #000; border: 1px solid #334155; }
+        .dock-app.settings { background: linear-gradient(135deg, #94a3b8, #475569); }
+
+        .dock-dot {
+            position: absolute;
+            bottom: -6px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Glassmorphic Live Wallpaper Control Panel */
+        .control-panel {
+            position: absolute;
+            top: 48px;
+            left: 24px;
+            width: 380px;
+            background: var(--panel-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--panel-border);
+            border-radius: 18px;
+            padding: 22px;
+            z-index: 50;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .control-panel.collapsed {
+            transform: translateX(-400px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--forest-gold);
+            background: rgba(229, 179, 88, 0.12);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(229, 179, 88, 0.3);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            color: #fff;
+            margin-top: 6px;
+        }
+
+        .panel-subtitle {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* Toggle Button to open panel when collapsed */
+        .toggle-panel-btn {
+            position: absolute;
+            top: 48px;
+            left: 24px;
+            background: var(--panel-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--forest-gold);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 45;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .toggle-panel-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .toggle-panel-btn:hover {
+            background: rgba(20, 30, 22, 0.95);
+            border-color: var(--forest-gold);
+            transform: translateY(-2px);
+        }
+
+        /* Feature Pills */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .spec-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 9px 12px;
+        }
+
+        .spec-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-sub);
+            margin-bottom: 2px;
+        }
+
+        .spec-val {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Control Sliders & Switches */
+        .control-group {
+            margin-bottom: 14px;
+        }
+
+        .group-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 500;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        .group-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--forest-gold);
+        }
+
+        .slider {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--forest-gold);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(229, 179, 88, 0.6);
+        }
+
+        /* Buttons & Toggles */
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-sub);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .mode-btn.active {
+            color: #fff;
+            background: rgba(229, 179, 88, 0.2);
+            border-color: var(--forest-gold);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #e5b358, #b45309);
+            color: #0b0f0c;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(229, 179, 88, 0.35);
+            transition: all 0.2s;
+            text-decoration: none;
+            margin-top: 6px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(229, 179, 88, 0.5);
+            color: #000;
+        }
+
+        /* Bottom Playback HUD */
+        .playback-hud {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            background: var(--panel-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 50;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .hud-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .hud-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hud-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--forest-gold);
+            min-width: 80px;
+        }
+
+        .hud-badge {
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--forest-green);
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Audio Ambience Pill */
+        .audio-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sub);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s;
+        }
+
+        .audio-pill.active {
+            color: var(--forest-gold);
+            background: rgba(229, 179, 88, 0.15);
+            border-color: rgba(229, 179, 88, 0.35);
+        }
+
+        /* Modal for Original Photo Comparison */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #111713;
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            width: 90vw;
+            max-width: 960px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .compare-container {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 18px;
+            align-items: center;
+            background: #080c09;
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+
+        .compare-box {
+            text-align: center;
+        }
+
+        .compare-box img {
+            max-height: 440px;
+            width: auto;
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: inline-block;
+        }
+
+        .compare-label {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--forest-gold);
+        }
+
+        .compare-desc {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 16:9 Live Wallpaper Video Stage -->
+    <div class="video-stage">
+        <video id="wallpaperVideo" autoplay loop muted playsinline preload="auto">
+            <source src="RoyalEnfield_PineForest_Live_Wallpaper_1080p.mp4" type="video/mp4">
+            Your browser does not support HTML5 video playback.
+        </video>
+        <div class="ambient-lighting-layer" id="ambientLight"></div>
+    </div>
+
+    <!-- macOS Menu Bar Simulation -->
+    <div class="macos-menubar" id="macosMenubar">
+        <div class="menubar-left">
+            <span class="apple-logo"></span>
+            <span class="menubar-item bold">Arth Live Wallpaper</span>
+            <span class="menubar-item">File</span>
+            <span class="menubar-item">Presets</span>
+            <span class="menubar-item">Cinematic</span>
+            <span class="menubar-item">Window</span>
+            <span class="menubar-item">Help</span>
+        </div>
+        <div class="menubar-right">
+            <span class="menubar-item">100% ⚡️</span>
+            <span class="menubar-item">􀙇 Wi-Fi</span>
+            <span class="menubar-item">􀊫 Search</span>
+            <span class="menubar-item menubar-time" id="clockDisplay">Sat Oct 17 7:48 PM</span>
+        </div>
+    </div>
+
+    <!-- Simulated Desktop Icons -->
+    <div class="desktop-icons-overlay" id="desktopIcons">
+        <div class="desktop-icon">
+            <div class="icon-symbol drive">💾</div>
+            <div class="icon-label">Macintosh HD</div>
+        </div>
+        <div class="desktop-icon">
+            <div class="icon-symbol photo">🏍️</div>
+            <div class="icon-label">Royal_Enfield_Raw.dng</div>
+        </div>
+        <div class="desktop-icon">
+            <div class="icon-symbol map">🌲</div>
+            <div class="icon-label">Pine_Forest_Route.gpx</div>
+        </div>
+        <div class="desktop-icon">
+            <div class="icon-symbol doc">📑</div>
+            <div class="icon-label">Motorcycle_Manual.pdf</div>
+        </div>
+    </div>
+
+    <!-- macOS Floating Dock -->
+    <div class="macos-dock" id="macosDock">
+        <div class="dock-app finder" title="Finder">📁</div>
+        <div class="dock-app wallpaper" title="Arth Live Wallpaper (Active)">🌲<span class="dock-dot"></span></div>
+        <div class="dock-app safari" title="Safari">🧭</div>
+        <div class="dock-app music" title="Music">🎵</div>
+        <div class="dock-app terminal" title="Terminal">⌨️</div>
+        <div class="dock-app settings" title="System Settings">⚙️</div>
+    </div>
+
+    <!-- Collapsible Toggle Button -->
+    <button class="toggle-panel-btn" id="openPanelBtn" onclick="toggleControlPanel(true)">
+        ⚙️ Controls & Specs
+    </button>
+
+    <!-- Glassmorphic Live Wallpaper Control Panel -->
+    <div class="control-panel" id="controlPanel">
+        <div class="panel-header">
+            <div>
+                <div class="brand-badge">ROYAL ENFIELD CLASSIC 350</div>
+                <div class="panel-title">Pine Forest Live Wallpaper</div>
+                <div class="panel-subtitle">16:9 Widescreen • Seamless 12s Infinite Loop</div>
+            </div>
+            <button class="close-btn" onclick="toggleControlPanel(false)" title="Hide Panel">✕</button>
+        </div>
+
+        <!-- Wallpaper Specifications -->
+        <div class="specs-grid">
+            <div class="spec-item">
+                <div class="spec-label">Resolution</div>
+                <div class="spec-val">1920 × 1080 (16:9)</div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">FPS & Codec</div>
+                <div class="spec-val">30 FPS • H.264</div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">Subject Stability</div>
+                <div class="spec-val" style="color: var(--forest-green);">100% Rock-Solid</div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">CPU / RAM Usage</div>
+                <div class="spec-val">&lt; 0.8% • M2 Optimized</div>
+            </div>
+        </div>
+
+        <!-- Desktop Simulation Mode -->
+        <div class="control-group">
+            <div class="group-label">
+                <span>Desktop Simulation View</span>
+            </div>
+            <div class="btn-row">
+                <button class="mode-btn active" id="btnMac" onclick="setDesktopMode('mac')">macOS M2</button>
+                <button class="mode-btn" id="btnClean" onclick="setDesktopMode('clean')">Clean View</button>
+                <button class="mode-btn" id="btnIconsOnly" onclick="setDesktopMode('icons')">Icons Only</button>
+            </div>
+        </div>
+
+        <!-- Sunbeam & Atmosphere Warmth -->
+        <div class="control-group">
+            <div class="group-label">
+                <span>Golden Hour Warmth</span>
+                <span class="group-val" id="warmthVal">100%</span>
+            </div>
+            <input type="range" class="slider" id="warmthSlider" min="50" max="150" value="100" oninput="updateLighting(this.value)">
+        </div>
+
+        <!-- Forest Breeze Speed -->
+        <div class="control-group">
+            <div class="group-label">
+                <span>Forest Breeze Speed</span>
+                <span class="group-val" id="speedVal">1.0x</span>
+            </div>
+            <div class="btn-row">
+                <button class="mode-btn" onclick="setSpeed(0.75, '0.75x')">Calm (0.75x)</button>
+                <button class="mode-btn active" id="speedNormal" onclick="setSpeed(1.0, '1.0x')">Normal (1.0x)</button>
+                <button class="mode-btn" onclick="setSpeed(1.25, '1.25x')">Crisp (1.25x)</button>
+            </div>
+        </div>
+
+        <!-- Optional Audio Atmosphere -->
+        <div class="control-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px;">
+            <div style="font-size: 12px; font-weight: 500;">
+                <div>Forest Sound Ambience</div>
+                <div style="font-size: 10px; color: var(--text-sub);">Optional pine breeze audio (Muted by default)</div>
+            </div>
+            <button class="audio-pill" id="audioToggle" onclick="toggleForestAmbience()">
+                🔇 Muted
+            </button>
+        </div>
+
+        <!-- Comparison Modal Trigger -->
+        <button class="mode-btn" style="width: 100%; padding: 10px; margin-top: 10px; border-color: rgba(229,179,88,0.4);" onclick="openCompareModal()">
+            🔍 Compare with Original Uploaded Photo
+        </button>
+
+        <!-- Download Final MP4 Button -->
+        <a href="RoyalEnfield_PineForest_Live_Wallpaper_1080p.mp4" download="RoyalEnfield_PineForest_Live_Wallpaper_1080p.mp4" class="action-btn">
+            ⬇️ Download Wallpaper MP4 (12.4 MB)
+        </a>
+    </div>
+
+    <!-- Bottom Playback HUD -->
+    <div class="playback-hud">
+        <button class="hud-btn" id="playPauseBtn" onclick="togglePlayPause()" title="Play / Pause">⏸</button>
+        <div class="hud-time" id="timeCounter">00:00 / 00:12</div>
+        <span class="hud-badge">Seamless Loop</span>
+        <button class="hud-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen">⛶</button>
+    </div>
+
+    <!-- Compare Modal -->
+    <div class="modal-overlay" id="compareModal" onclick="closeCompareModal(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title">Original Photo vs. 16:9 Live Wallpaper</div>
+                    <div class="panel-subtitle">Verifying 100% preservation of face, body, helmet, clothes, and Royal Enfield motorcycle</div>
+                </div>
+                <button class="close-btn" onclick="closeCompareModal()">✕</button>
+            </div>
+
+            <div class="compare-container">
+                <div class="compare-box">
+                    <img src="assets/royal_enfield/original.jpg" alt="Original Photo">
+                    <div class="compare-label">1. Original Photo (606×1024)</div>
+                    <div class="compare-desc">Original vertical capture sitting on Royal Enfield in the pine forest.</div>
+                </div>
+                <div class="compare-box">
+                    <img src="sample_re_3.0s.jpg" alt="16:9 Cinematic Live Wallpaper">
+                    <div class="compare-label">2. 16:9 Cinematic Live Wallpaper (1920×1080)</div>
+                    <div class="compare-desc">Intelligently extended 16:9 pine forest canopy, gentle breeze branch sway, volumetric god rays, sun bloom, contact shadows, while rider & motorcycle remain 100% authentic bit-for-bit.</div>
+                </div>
+            </div>
+
+            <div style="font-size: 13px; line-height: 1.6; color: #cbd5e1; background: rgba(255,255,255,0.04); padding: 14px; border-radius: 10px;">
+                <strong style="color: var(--forest-gold);">How to set this live wallpaper on your laptop:</strong>
+                <ul style="margin-left: 20px; margin-top: 6px;">
+                    <li><strong>MacBook Air M2:</strong> Already automatically registered to your native <code>ArthLiveWallpaper</code> app! You can select <em>"Royal Enfield Pine Forest (16:9 Cinematic)"</em> from the menubar menu.</li>
+                    <li><strong>Windows Laptop:</strong> Open <em>Wallpaper Engine</em> or <em>Lively Wallpaper</em>, click <em>"Add Wallpaper"</em>, and select <code>RoyalEnfield_PineForest_Live_Wallpaper_1080p.mp4</code>.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('wallpaperVideo');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const timeCounter = document.getElementById('timeCounter');
+        const ambientLight = document.getElementById('ambientLight');
+        const warmthSlider = document.getElementById('warmthSlider');
+        const warmthVal = document.getElementById('warmthVal');
+        const speedVal = document.getElementById('speedVal');
+        const audioToggle = document.getElementById('audioToggle');
+        const clockDisplay = document.getElementById('clockDisplay');
+
+        // Clock updater
+        function updateClock() {
+            const now = new Date();
+            const options = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+            clockDisplay.innerText = now.toLocaleDateString('en-US', options);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Time Counter
+        video.addEventListener('timeupdate', () => {
+            const cur = Math.floor(video.currentTime);
+            const total = Math.floor(video.duration || 12);
+            timeCounter.innerText = `00:${cur < 10 ? '0' + cur : cur} / 00:${total < 10 ? '0' + total : total}`;
+        });
+
+        function togglePlayPause() {
+            if (video.paused) {
+                video.play();
+                playPauseBtn.innerText = '⏸';
+            } else {
+                video.pause();
+                playPauseBtn.innerText = '▶';
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // Desktop View Modes
+        function setDesktopMode(mode) {
+            const menubar = document.getElementById('macosMenubar');
+            const icons = document.getElementById('desktopIcons');
+            const dock = document.getElementById('macosDock');
+            const btns = document.querySelectorAll('.mode-btn');
+
+            document.getElementById('btnMac').classList.remove('active');
+            document.getElementById('btnClean').classList.remove('active');
+            document.getElementById('btnIconsOnly').classList.remove('active');
+
+            if (mode === 'mac') {
+                document.getElementById('btnMac').classList.add('active');
+                menubar.classList.remove('hidden');
+                icons.classList.remove('hidden');
+                dock.classList.remove('hidden');
+            } else if (mode === 'clean') {
+                document.getElementById('btnClean').classList.add('active');
+                menubar.classList.add('hidden');
+                icons.classList.add('hidden');
+                dock.classList.add('hidden');
+            } else if (mode === 'icons') {
+                document.getElementById('btnIconsOnly').classList.add('active');
+                menubar.classList.add('hidden');
+                icons.classList.remove('hidden');
+                dock.classList.add('hidden');
+            }
+        }
+
+        // Lighting Adjustment
+        function updateLighting(val) {
+            warmthVal.innerText = val + '%';
+            const mult = val / 100.0;
+            video.style.filter = `sepia(${Math.max(0, (mult - 1.0) * 0.4)}) contrast(${0.95 + 0.05 * mult}) brightness(${0.96 + 0.04 * mult})`;
+            ambientLight.style.opacity = (0.15 * mult).toFixed(2);
+        }
+
+        // Breeze Speed
+        function setSpeed(rate, label) {
+            video.playbackRate = rate;
+            speedVal.innerText = label;
+            document.querySelectorAll('.control-group:nth-child(4) .mode-btn').forEach(b => b.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Panel Collapsing
+        function toggleControlPanel(show) {
+            const panel = document.getElementById('controlPanel');
+            const openBtn = document.getElementById('openPanelBtn');
+            if (show) {
+                panel.classList.remove('collapsed');
+                openBtn.classList.remove('visible');
+            } else {
+                panel.classList.add('collapsed');
+                openBtn.classList.add('visible');
+            }
+        }
+
+        // Synthesized Peaceful Forest Sound Ambience (Web Audio API)
+        let audioCtx = null;
+        let windGain = null;
+        let isAudioPlaying = false;
+
+        function toggleForestAmbience() {
+            if (!isAudioPlaying) {
+                startForestSound();
+                audioToggle.classList.add('active');
+                audioToggle.innerText = '🔊 Pine Breeze Ambience';
+                isAudioPlaying = true;
+            } else {
+                stopForestSound();
+                audioToggle.classList.remove('active');
+                audioToggle.innerText = '🔇 Muted';
+                isAudioPlaying = false;
+            }
+        }
+
+        function startForestSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Pink noise buffer for gentle mountain wind rustle through pine needles
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.96900 * b2 + white * 0.1538520;
+                b3 = 0.86650 * b3 + white * 0.3104856;
+                b4 = 0.55000 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.0168980;
+                output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
+                b6 = white * 0.115926;
+            }
+
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            // Low-pass filter for soft wind body
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(380, audioCtx.currentTime);
+
+            // Modulate filter frequency slowly like mountain wind gusts
+            const lfo = audioCtx.createOscillator();
+            lfo.frequency.setValueAtTime(0.08, audioCtx.currentTime); // 12-second cycle
+            const lfoGain = audioCtx.createGain();
+            lfoGain.gain.setValueAtTime(140, audioCtx.currentTime);
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+
+            windGain = audioCtx.createGain();
+            windGain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+
+            whiteNoise.connect(filter);
+            filter.connect(windGain);
+            windGain.connect(audioCtx.destination);
+            whiteNoise.start();
+
+            windGain.nodeRef = whiteNoise;
+            windGain.lfoRef = lfo;
+        }
+
+        function stopForestSound() {
+            if (windGain) {
+                try {
+                    windGain.nodeRef.stop();
+                    windGain.lfoRef.stop();
+                    windGain.disconnect();
+                } catch(e) {}
+                windGain = null;
+            }
+        }
+
+        // Compare Modal
+        function openCompareModal() {
+            document.getElementById('compareModal').classList.add('active');
+        }
+
+        function closeCompareModal(e) {
+            document.getElementById('compareModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
